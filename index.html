@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 12 Accounting Flashcards</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box;}
+  body {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #4b4b4b 0%, #7d7d7d 100%);
+    min-height:100vh; display:flex; justify-content:center; align-items:center;
+    padding:20px;
+  }
+  .container {max-width:800px; width:100%;}
+  .header {text-align:center; color:white; margin-bottom:30px;}
+  .header h1 {font-size:2.5em; margin-bottom:10px; text-shadow:2px 2px 4px rgba(0,0,0,0.3);}
+  .header p {font-size:1.1em; opacity:0.9;}
+  .topic-selector {display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:30px;}
+  .topic-btn {
+    padding:10px 20px; font-size:0.95em; background:rgba(255,255,255,0.2);
+    color:white; border:2px solid white; border-radius:30px; cursor:pointer;
+  }
+  .topic-btn.active {background:white; color:#667eea;}
+  .card-container {perspective:1000px; margin-bottom:30px;}
+  .flashcard {
+    width:100%; height:420px; position:relative; transform-style:preserve-3d;
+    transition:transform 0.6s; cursor:pointer;
+  }
+  .flashcard.flipped {transform:rotateY(180deg);}
+  .card-face {
+    position:absolute; width:100%; height:100%; backface-visibility:hidden;
+    border-radius:20px; padding:30px; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    overflow:hidden; background:white;
+  }
+  .card-back {background:#f8f9fa; transform:rotateY(180deg);}
+  .content {
+    font-size:1.2em; text-align:center; color:#333; overflow-y:auto; max-height:320px;
+  }
+  .content img {
+    max-width:90%; height:auto; border-radius:10px; margin:10px 0;
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+  }
+  .controls {
+    display:flex; justify-content:center; gap:15px; flex-wrap:wrap; margin-bottom:20px;
+  }
+  button {
+    padding:15px 30px; font-size:1.1em; border:none; border-radius:50px;
+    cursor:pointer; transition:all 0.3s; font-weight:bold;
+    box-shadow:0 4px 15px rgba(0,0,0,0.2);
+  }
+  .btn-flip {background:white; color:#667eea;}
+  .btn-prev {background:#f8f9fa; color:#495057;}
+  .btn-next {background:#28a745; color:white;}
+  .btn-flip:hover, .btn-prev:hover, .btn-next:hover {
+    transform:translateY(-2px);
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+  }
+  .progress {text-align:center; color:white; font-size:1.2em; margin-bottom:20px; font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1> Accounting </h1>
+    <p>Company Financial Statements: ASSETS</p>
+  </div>
+
+  <div class="topic-selector" id="topicSelector"></div>
+  <div class="progress" id="progress"></div>
+
+  <div class="card-container">
+    <div class="flashcard" id="flashcard">
+      <div class="card-face card-front">
+        <div class="content" id="front"></div>
+      </div>
+      <div class="card-face card-back">
+        <div class="content" id="back"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-prev" onclick="previousCard()">← Previous</button>
+    <button class="btn-flip" onclick="flipCard()">🔄 Flip</button>
+    <button class="btn-next" onclick="nextCard()">Next →</button>
+  </div>
+</div>
+
+<script>
+  // --- Add your topics and cards here ---
+  const flashcards = {
+    fixedAssets: [
+        { front: "fa/11.png", back: "fa/aa.png" },
+        { front: "fa/22.png", back: "fa/bb.png" },
+        { front: "fa/33.png", back: "fa/cc.png" },
+        { front: "fa/44.png", back: "fa/dd.png" },
+        { front: "fa/55.png", back: "fa/ee.png" },
+        { front: "fa/66.png", back: "fa/ff.png" },
+        { front: "fa/1.png", back: "fa/a.png" },
+        { front: "fa/2.png", back: "fa/b.png" }
+  ],
+     fixedDeposits: [
+      { front: "fd/1.png", back: "fd/a.png" },
+      { front: "FIXED DEPOSIT: R?: Fixed deposit: The interest on the fixed deposit was R112 500 for the financial year ended 28 February 2021. The fixed deposit was invested on 1 June 2020 at Ivory Bank at 12, 5% interest p.a. Interest is not capitalised.", back: "fd/2.png" }
+    ],
+    inventories: [
+      { front: "inv/1.png", back: "inv/a.png" },
+      { front: "inv/2.png", back: "inv/b.png" }
+      
+    ],
+     tradeAndOtherReceivables: [
+     { front: "tod/1.png", back: "tod/a.png" },
+     { front: "tod/2.png", back: "tod/b.png" },
+     { front: "tod/3.png", back: "tod/c.png" },
+     { front: "tod/4.png", back: "tod/d.png" },
+     { front: "tod/5.png", back: "tod/e.png" },
+     { front: "tod/6.png", back: "tod/f.png" },
+     { front: "tod/7.png", back: "tod/g.png" },
+     { front: "tod/8.png", back: "tod/h.png" },
+     { front: "tod/9.png", back: "tod/i.png" }, 
+     { front: "tod/10.png", back: "tod/j.png" }, 
+      
+ //-dr-
+      { front: "DEBTORS CONTROL: R138 500: On 10 October 2019, N. Kokolo, a debtor, returned goods. A credit note for R2 100 (cost price, R1 200) was issued to her. No entries were made for the return of goods and the goods were returned to stock.", back: "Debtors control (138 500 - 2 100)" },
+      { front: "PROVISION FOR BAD DEBTS: R7 850: Provision for bad debts must be increased to R10 000.", back: "Provision for bad debts – R2 150 (R10 000 -7 850) will be recorded in the Income Statement under expenses because the provision has increased.      Trade and Other Receivables: Debtors Control - R10 000" },
+      { front: "DEBTORS CONTROL: R138 500:An amount of R750 received from a debtor whose account had previously been written off as bad was recorded in Debtors Control.", back: "Debtors control (138 500 + 750)" },
+      { front: "DEBTORS CONTROL: R138 500:A debtor with a credit balance of R1 700 must be transferred to the Creditors’ Ledger.", back: "Debtors control (138 500 + 1 700)." },
+      { front: "RENT INCOME: R191 100: The monthly rent was increased by R700 from 1 March 2020. The tenant paid R3500 for repairs to premises and he deducted the amount from the rent that he paid in May 2020. Repairs were not recorded and the rent for June 2020 has not yet been received.", back: "tod/11.png" },
+      { front: "ADVERTISEMENT: R22 950: Advertising contract for the 9 months ending 30 September 2020 was signed and paid on 1 January 2020.", back: '<img src="tod/12.png"><br>Prepaid expense (22 950/9) x 3 = R7 650' },
+      { front: "TRADE DEBTORS: R3 668 810: Debtors with credit balances totaling R11 000 must be transferred to the Creditors' Ledger.", back: "(3 668 810 + 11 000)" },
+      { front: "TRADE DEBTORS: R3 668 810: Accrued income/Income receivable R8 000", back: "(3 668 810 + 8 000)" },
+      { front: "TRADE DEBTORS: R3 668 810: Accrued income/Income receivable R8 000", back: "(3 668 810 + 8 000)" },
+      { front: "TRADE DEBTORS: R3 668 810: Audit fees include R123 600 which was paid in advance for the next financial year.", back: "(3 668 810 + R123 600" },
+    ],
+     cashAndCashEquivalents: [
+      { front: "cce/i.png", back: "cce/i.png" },
+      { front: "cce/1.png", back: "cce/a.png" }
+      
+          ]
+  };
+
+  // --- Core logic ---
+  let currentTopic = "b";
+  let currentIndex = 0;
+  let isFlipped = false;
+
+  function createTopicButtons() {
+    const selector = document.getElementById("topicSelector");
+    for (let topic in flashcards) {
+      const btn = document.createElement("button");
+      btn.className = "topic-btn" + (topic === currentTopic ? " active" : "");
+      btn.textContent = topic.charAt(0).toUpperCase() + topic.slice(1);
+      btn.onclick = (event) => switchTopic(topic, event);
+      selector.appendChild(btn);
+    }
+  }
+
+  function switchTopic(topic, event) {
+    currentTopic = topic;
+    currentIndex = 0;
+    isFlipped = false;
+    document.querySelectorAll(".topic-btn").forEach(btn => btn.classList.remove("active"));
+    event.target.classList.add("active");
+    displayCard();
+  }
+
+  function displayCard() {
+    const cards = flashcards[currentTopic];
+    const card = cards[currentIndex];
+
+    document.getElementById("front").innerHTML = formatContent(card.front);
+    document.getElementById("back").innerHTML = formatContent(card.back);
+    document.getElementById("progress").textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+
+    document.getElementById("flashcard").classList.toggle("flipped", isFlipped);
+  }
+
+  function formatContent(value) {
+    if (!value) return "";
+    const isImage = /\.(png|jpg|jpeg|gif|webp)$/i.test(value.trim());
+    return isImage ? `<img src="${value}" alt="Flashcard Image">` : `<p>${value}</p>`;
+  }
+
+
+  function flipCard() {
+    isFlipped = !isFlipped;
+    document.getElementById("flashcard").classList.toggle("flipped");
+  }
+
+  function nextCard() {
+    const cards = flashcards[currentTopic];
+    currentIndex = (currentIndex + 1) % cards.length;
+    isFlipped = false;
+    displayCard();
+  }
+
+  function previousCard() {
+    const cards = flashcards[currentTopic];
+    currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+    isFlipped = false;
+    displayCard();
+  }
+
+  document.getElementById("flashcard").addEventListener("click", flipCard);
+  createTopicButtons();
+  displayCard();
+</script>
+</body>
+</html>
+
